@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>BOP Studio</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="masthead">
+ <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="26" height="26"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 15 16 4l13 11v13H3zM9 28V17h14v11M3 15h26"/></svg></span><div><strong>BOP Studio</strong></div></div>
+</header>
+<main>
+ <div class="project-bar">
+  <div class="project-ident"><label for="project-title">Project name</label><input id="project-title" maxlength="80" value="My project"><span id="project-status" aria-live="polite">Local session · export to keep</span></div>
+  <div class="project-files"><button id="open-project">Open project</button><input id="project-file" type="file" accept="application/json,.json" hidden><button id="export-project" class="primary compact">Export project</button></div>
+ </div>
+ <p id="project-message" class="project-message" role="status" hidden></p>
+ <nav class="project-nav" aria-label="Project workflow">
+  <button data-page="studio" aria-current="page">Visualize</button><button data-page="designs">Design alternatives <span id="design-count">0</span></button><button data-page="samples">Sample plan</button><button data-page="consultation">Consultation</button>
+ </nav>
+ <section class="app-page" id="page-studio">
+ <div class="template-bar"><nav id="templates" class="templates" aria-label="Choose a template"></nav></div>
+ <div class="workspace">
+  <section class="visual" aria-labelledby="template-title">
+   <div class="visual-heading"><div><h2 id="template-title">Exterior</h2><p id="template-subtitle">Exterior paint &amp; timber finishes</p></div><div class="visual-actions"><button id="fit-view" type="button" aria-pressed="false" title="Fit the photograph to the available screen height">Fit screen</button><div class="compare" role="group" aria-label="Comparison mode"><button data-view="design" class="active" aria-pressed="true">Design</button><button data-view="split" aria-pressed="false">Split</button><button data-view="original" aria-pressed="false">Original</button></div></div></div>
+   <div class="surface-panel"><h3>Surfaces</h3><div id="surface-list" class="surface-list"></div></div>
+   <section class="presets"><h3>Coordinated looks</h3><div id="preset-list"></div></section>
+   <div class="photo-wrap" id="photo-wrap">
+    <canvas id="preview" width="1536" height="1024" aria-label="Interactive visualizer; choose a surface from the controls or click the photograph"></canvas>
+    <div id="split-marker" hidden><span>ORIGINAL</span><span>DESIGN</span></div>
+    <div id="loading">Loading local template…</div>
+   </div>
+   <div id="split-control" class="split-control" hidden><label for="split">Before / after</label><input id="split" type="range" min="0" max="100" value="50"></div>
+   <div class="visual-foot"><label class="check"><input type="checkbox" id="highlight"> Outline selected area</label><div class="visual-exports"><button id="save-image">Save image</button><button id="save-option-short" class="primary compact">Save design alternative</button></div></div>
+  </section>
+  <aside class="controls" aria-label="Finish controls">
+   <div class="controls-head"><small>SELECTED SURFACE</small><h2 id="surface-title" aria-live="polite">Main siding</h2><p id="surface-description"></p></div>
+   <div class="actionbar"><button id="undo">Undo</button><button id="reset">Reset space</button></div>
+   <div class="mode" id="mode-wrap" hidden><label>Coating</label><div class="segments" role="group" aria-label="Coating type"><button data-mode="paint">Paint</button><button data-mode="stain">Wood stain</button></div></div>
+   <section class="palette-section"><div class="section-head"><h3 id="palette-title">Paint colors</h3><button id="clear-surface" class="text-button">Restore original</button></div>
+   <div class="color-discovery" id="color-discovery">
+    <div class="filter-grid">
+     <label for="filter-family">Color family<select id="filter-family"></select></label>
+     <label for="filter-project">Project<select id="filter-project"></select></label>
+     <label for="filter-style">Style<select id="filter-style"></select></label>
+     <label for="filter-tone">Tone<select id="filter-tone"></select></label>
+    </div>
+    <div class="color-search"><input id="color-search" type="search" placeholder="Search name or HEX" aria-label="Search colors by name or hexadecimal value" maxlength="48"><button id="clear-filters" class="text-button" type="button">Clear filters</button></div>
+   </div>
+   <div class="palette" id="palette"></div><div id="palette-navigation" class="palette-navigation"><button id="palette-prev" type="button" aria-label="Previous colors">Previous</button><span id="palette-results" role="status"></span><button id="palette-next" type="button" aria-label="Next colors">Next</button></div><p id="color-name" class="selection-info">Original finish</p>
+   <div class="custom"><label for="custom-color">Custom color</label><input type="color" id="custom-color" value="#82917c"><input id="custom-hex" aria-label="Custom hexadecimal color" placeholder="#82917C" maxlength="7"><button id="apply-custom">Apply</button></div>
+   <p id="color-error" class="error" role="alert"></p></section>
+   <section class="finish">
+    <div class="section-head"><h3 id="sheen-heading">Sheen comparison</h3><span class="finish-note">Illustrative</span></div>
+    <div id="sheen-samples" role="group" aria-labelledby="sheen-heading"></div>
+    <div id="opacity-wrap" hidden><label for="opacity">Stain coverage</label><select id="opacity"><option value="transparent">Transparent</option><option value="semi" selected>Semi-transparent</option><option value="solid">Solid</option></select></div>
+   </section>
+   <section class="summary"><div class="section-head"><h3>Current selections</h3><span id="selected-count"></span></div><div id="summary-list"></div></section>
+   <p class="disclaimer">Digital colors and finishes are illustrative. Confirm exact products and colors with physical samples.</p>
+  </aside>
+ </div>
+ </section>
+ <section class="app-page planner-page" id="page-designs" hidden aria-labelledby="designs-heading">
+  <div class="page-heading"><div><h1 id="designs-heading">Design alternatives</h1><p>Save a named copy of the current design, then compare or continue editing without changing the saved version.</p></div><button data-page="studio">Back to visualizer</button></div>
+  <div class="planning-card save-option"><div><label for="option-name">Design name</label><input id="option-name" maxlength="64" placeholder="e.g. Coastal Sage with white trim"><p id="option-context" class="muted"></p></div><button id="save-option" class="primary compact">Save current design</button><p id="option-message" role="status"></p></div>
+  <div id="option-list" class="option-grid"></div>
+  <section class="planning-card compare-card"><div class="section-head"><h2>Compare alternatives</h2></div><div class="compare-grid"><div><label for="compare-left">First design</label><select id="compare-left"></select><div id="compare-left-preview" class="option-preview"></div></div><div><label for="compare-right">Second design</label><select id="compare-right"></select><div id="compare-right-preview" class="option-preview"></div></div></div><div id="comparison-details"></div></section>
+ </section>
+ <section class="app-page planner-page" id="page-samples" hidden aria-labelledby="samples-heading">
+  <div class="page-heading"><div><h1 id="samples-heading">Sample plan</h1><p>Choose the design to review for each space and identify physical samples to discuss with the contractor.</p></div><div class="page-actions"><button id="print-samples">Print selection sheet</button><button data-page="consultation" class="primary compact">Continue to consultation</button></div></div>
+  <div id="plan-choices" class="plan-choices"></div>
+  <div id="sample-rows"></div>
+  <p class="disclaimer">Illustrative color and finish selections only. Confirm product, exact color code, sheen, substrate and physical samples with your contractor. Sample status is planning information, not approval of a specification.</p>
+ </section>
+ <section class="app-page planner-page" id="page-consultation" hidden aria-labelledby="consult-heading">
+  <div class="page-heading"><div><h1 id="consult-heading">Project consultation</h1><p>Plan your project with Bruce Owens Painting.</p></div><button data-page="samples">Review sample plan</button></div>
+  <div class="consult-layout"><section class="planning-card consult-card">
+   <nav id="consult-steps" class="consult-steps" aria-label="Consultation steps"><button data-step="0">1. Scope</button><button data-step="1">2. Scheduling</button><button data-step="2">3. Contact</button><button data-step="3">4. Review</button></nav>
+   <div id="consult-step-0" class="consult-step"><h2>What are you planning?</h2><p class="muted">Choose relevant services. You can explore options before requesting a consultation.</p><div id="service-options" class="service-grid"></div><div id="service-questions" class="service-questions"></div><label for="planning-stage">Planning stage</label><select id="planning-stage" data-field="stage"><option>Exploring options</option><option>Comparing colors and finishes</option><option>Ready for an estimate</option><option>Ready to schedule</option></select><label for="project-condition">Current surface condition</label><select id="project-condition" data-field="condition"><option>Not sure — need guidance</option><option>Existing coating in good condition</option><option>Peeling, cracking or weathering</option><option>New or unfinished surface</option><option>Mixed conditions</option></select><label for="scope-notes">Project details and guidance needed (optional)</label><textarea id="scope-notes" data-field="scope" maxlength="1000" rows="4" placeholder="Rooms, surfaces, repairs, approximate scope or questions"></textarea></div>
+   <div id="consult-step-1" class="consult-step" hidden><h2>Scheduling preferences</h2><p class="muted">Flexible indoor projects may be considered for seasonal openings. No availability or discount is promised.</p><label for="schedule-preference">Preferred timeframe</label><select id="schedule-preference" data-field="timeframe"><option>Flexible — discuss availability</option><option>As soon as possible</option><option>Winter / rainy season</option><option>Spring</option><option>Summer</option><option>Fall</option><option>Specific timeframe</option></select><div id="schedule-specific-wrap" hidden><label for="schedule-specific">Preferred dates or timing</label><input id="schedule-specific" data-field="specific" maxlength="120" placeholder="e.g. after February 10"></div><label class="check consent"><input id="flexible" type="checkbox" data-field="flexible"> I am open to flexible seasonal or short-notice scheduling.</label><div id="notice-wrap" hidden><label for="notice">Preferred advance notice</label><select id="notice" data-field="notice"><option>24 hours</option><option>2–3 days</option><option>One week</option></select></div><label for="customer-relationship">Customer relationship</label><select id="customer-relationship" data-field="relationship"><option>Not specified</option><option>New customer</option><option>Returning customer</option></select><label class="check consent"><input id="incentives" type="checkbox" data-field="incentives"> Interested in approved seasonal or returning-customer incentives.</label></div>
+   <div id="consult-step-2" class="consult-step" hidden><h2>Contact preferences</h2><p class="muted">Optional. Include contact details only if you intend to share your consultation draft.</p><div class="field-grid"><div><label for="customer-name">Name</label><input id="customer-name" data-field="name" maxlength="80" autocomplete="off"></div><div><label for="customer-city">City or service area</label><input id="customer-city" data-field="city" maxlength="80" autocomplete="off"></div><div><label for="customer-email">Email</label><input id="customer-email" data-field="email" type="email" maxlength="120" autocomplete="off"></div><div><label for="customer-phone">Phone</label><input id="customer-phone" data-field="phone" type="tel" maxlength="40" autocomplete="off"></div></div><label for="contact-method">Preferred contact method</label><select id="contact-method" data-field="contact"><option>Discuss during consultation</option><option>Email</option><option>Phone</option><option>On-site consultation</option></select></div>
+   <div id="consult-step-3" class="consult-step" hidden><h2>Your consultation summary</h2><p class="muted">Review and export your consultation draft.</p><div id="consult-review"></div><div class="page-actions"><button id="download-consult">Download draft</button><button id="print-consult" class="primary compact">Print consultation</button></div></div>
+   <div class="consult-actions"><button id="consult-back">Back</button><button id="consult-next" class="primary compact">Next</button></div>
+  </section><aside class="planning-card consult-side"><h2>Project at a glance</h2><div id="consult-side-summary"></div><p class="disclaimer">Digital designs help narrow options. A contractor must confirm the scope, site conditions, materials, final selections, availability and estimate.</p></aside></div>
+ </section>
+
+</main>
+<section id="print-sheet" hidden></section>
+<script src="templates.js"></script><script src="studio.js"></script><script src="planning.js"></script>
+</body>
+</html>

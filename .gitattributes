@@ -1,0 +1,11 @@
+# Consistent source text across Windows and Linux; preserve image bytes.
+* text=auto
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.cjs text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.png binary
+*.webp binary
+*.zip binary

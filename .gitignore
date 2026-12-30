@@ -1,0 +1,32 @@
+# Local/offline generated builds and QA output
+/BOP Studio P*.html
+/Project Studio P*.html
+/dist/
+/build/
+/qa-output/
+/coverage/
+*.log
+*.tmp
+
+# Local test tooling (not application dependencies)
+/node_modules/
+/playwright-report/
+/test-results/
+
+# Private project exports, customer material, and credentials
+/local-projects/
+/customer-data/
+/private/
+/exports/
+*Studio-project*.json
+*Studio-consultation-draft*.txt
+*Studio-*-design*.png
+.env
+.env.*
+*.pem
+*.key
+
+# Developer/OS state
+/.vscode/
+.DS_Store
+Thumbs.db
