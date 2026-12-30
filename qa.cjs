@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true,chromiumSandbox:true});
  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1,acceptDownloads:true});
  const errors=[],remote=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))remote.push(r.url())});
- await page.goto(pathToFileURL(path.resolve(process.argv[2]||'deliver/BOP Studio P0.2.1.html')).href);await page.waitForFunction(()=>document.querySelector('#loading').hidden);
+ await page.goto(pathToFileURL(path.resolve(process.argv[2]||'deliver/BOP Studio P0.2.2.html')).href);await page.waitForFunction(()=>document.querySelector('#loading').hidden);
  assert.equal(await page.title(),'BOP Studio');
  assert.equal(await page.locator('#palette .swatch').count(),24);
  await page.locator('#filter-family').selectOption('Blue');
@@ -62,7 +62,26 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  let projectDownload=page.waitForEvent('download');await page.locator('#export-project').click();const pd=await projectDownload;assert.equal(pd.suggestedFilename(),'BOP-Studio-project.json');
  await page.locator('#project-file').setInputFiles(await pd.path());await page.waitForFunction(()=>document.querySelector('#project-message').textContent.includes('reopened successfully'));
  assert.equal(await page.locator('#design-count').textContent(),'2');
- await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(os.tmpdir(),'studio-p02-mobile.png'),fullPage:true});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ await page.locator('.project-nav [data-page=studio]').click();
+ const order=()=>page.evaluate(()=>Array.from(document.querySelector('.visual').children,e=>e.className));
+ assert.ok((await order()).indexOf('surface-panel')<(await order()).indexOf('photo-wrap'));
+ for(const [width,height] of [[390,844],[320,690]]){
+  await page.setViewportSize({width,height});await page.waitForFunction(()=>document.querySelector('#photo-wrap').getBoundingClientRect().top<document.querySelector('.surface-panel').getBoundingClientRect().top);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  const mobile=await page.evaluate(()=>{
+   const photo=document.querySelector('#photo-wrap').getBoundingClientRect(),nav=document.querySelector('.project-nav'),r=nav.getBoundingClientRect();
+   return {bottom:photo.bottom,overflow:document.documentElement.scrollWidth>innerWidth,navOverflow:nav.scrollWidth>nav.clientWidth,
+    tabs:Array.from(nav.querySelectorAll('button')).every(b=>{const t=b.getBoundingClientRect();return t.left>=r.left-1&&t.right<=r.right+1&&t.height>=44})};
+  });
+  assert.ok(mobile.bottom<=height,'Photo should fit the initial phone viewport');assert.equal(mobile.overflow,false);assert.equal(mobile.navOverflow,false);assert.ok(mobile.tabs);
+  await page.screenshot({path:path.join(os.tmpdir(),'studio-p022-mobile-'+width+'.png')});
+  await page.locator('[data-view=split]').click();assert.ok(await page.locator('#split-control').isVisible());
+  assert.equal(await page.evaluate(()=>document.querySelector('#photo-wrap').nextElementSibling.id),'split-control');
+  await page.locator('[data-view=design]').click();
+ }
+ await page.setViewportSize({width:1440,height:1000});await page.waitForFunction(()=>document.querySelector('.surface-panel').getBoundingClientRect().top<document.querySelector('#photo-wrap').getBoundingClientRect().top);
+ assert.equal(await page.evaluate(()=>document.querySelector('#photo-wrap').nextElementSibling.id),'split-control');
+ console.log('PASS: phone photo first, complete workflow navigation, split control adjacency, no horizontal page overflow at 390 and 320, desktop restored.');
  assert.deepEqual(errors,[]);assert.deepEqual(remote,[]);console.log('PASS: masks, paint, original/split, undo, stain opacity, custom validation, image export, independent state, reset, mobile width, named alternatives, sample planning, seasonal consultation, project round-trip, no page errors, no HTTP requests.');
  await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

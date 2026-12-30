@@ -1,6 +1,6 @@
 # Project Studio — local repository baseline
 
-**Current pilot:** BOP Studio P0.2.1. This ZIP is a complete source baseline, not a patch. It includes the two approved original images and their runtime WebP copies. No installer, server, dependency installation, Git history or remote account is required. The standalone HTML is generated locally and is not the authoritative source.
+**Current pilot candidate:** BOP Studio P0.2.2 (mobile polish over the P0.2.1 repository baseline). The original repository ZIP is a complete source baseline; subsequent changes are changed-files patches. It includes the two approved original images and their runtime WebP copies. No installer, server, dependency installation, Git history or remote account is required. The standalone HTML is generated locally and is not the authoritative source.
 
 ## Initialize locally (VSCodium PowerShell)
 
@@ -12,9 +12,20 @@ node .\build.cjs
 git status --short --branch
 ```
 
-Open the generated standalone HTML in a local browser. Verify color filtering, paint/stain selection, saved designs, sample plan and project export/reopen. Browser and print acceptance still need to be completed. Review the source before deciding whether to stage or commit. Keep any actual customer material and local project exports outside the repository, in a private location you control. No Git remote is configured or needed for local history.
+Open the generated standalone HTML in a local browser. Verify color filtering, paint/stain selection, saved designs, sample plan and project export/reopen. P0.2.1 mobile workflow acceptance was user-reported with screenshots; confirm P0.2.2 layout changes and remaining print/browser acceptance. Review the source before deciding whether to stage or commit. Keep any actual customer material and local project exports outside the repository, in a private location you control. No Git remote is configured or needed for local history.
 
 `AGENTS.md` records repo-specific engineering boundaries. `.gitignore` excludes generated builds, local customer records and developer-only state. Its rules are guardrails, not guarantees; review each staged file before a commit. Source and both approved image asset formats are included in the baseline.
+
+---
+
+## P0.2.2 mobile first-impression polish (candidate)
+
+- User confirmed P0.2.1 mobile checks on Dec 29, 2026 and supplied screenshots of Exterior, Kitchen, Design alternatives, Sample plan and Consultation. The photograph was too low on the initial visualizer screen and the workflow tab strip clipped Consultation; these are the only UX issues addressed here.
+- On phone widths up to 760px, the photograph and split control move immediately after the visualizer heading. All four workflow tabs fit as a wrapping grid; project controls and top spacing are slightly tightened.
+- Actual DOM nodes move rather than duplicating controls or changing keyboard order. Resizing to desktop restores the original visual order; desktop layout rules and project data are unchanged. The original size/ratio of the photograph and image assets are unchanged.
+- No new dependencies, storage, network requests, changes to paint rendering or project schema. Build filename advances to P0.2.2.
+- Qualification: engine/DOM-shim regression and responsive node ordering checks are run locally; optional real browser test checks 390×844, 320×690, all four navigation tabs, photo within first viewport, split adjacency and desktop restoration. Browser executable is unavailable in the development environment, so P0.2.2 actual mobile visual acceptance remains pending.
+- Apply the P0.2.2 changed-files patch to the P0.2.1 repository working copy, rebuild with Node, check the mobile and desktop views, and review the diff before committing. No staging, commit, push or deployment is performed here.
 
 ---
 

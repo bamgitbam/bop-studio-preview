@@ -274,5 +274,20 @@ $('#save-image').onclick=()=>{
  const data=cache.get(template.id);if(!data)return;
  data.renderedCanvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=element('a');a.href=url;a.download='BOP-Studio-'+template.id+'-design.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)},'image/png');
 };
+// Mobile first impression: move the real photo and split control before the
+// surface/preset controls. Moving existing nodes preserves their state and
+// keeps visual, keyboard and screen-reader reading order aligned.
+function orderVisualForViewport(mobile){
+ const visual=$('.visual'),before=mobile?$('.surface-panel'):$('.visual-foot');
+ visual.insertBefore($('#photo-wrap'),before);
+ visual.insertBefore($('#split-control'),before);
+}
+if(typeof window!=='undefined'&&typeof window.matchMedia==='function'){
+ const phoneViewport=window.matchMedia('screen and (max-width: 760px)');
+ const syncPhotoOrder=()=>orderVisualForViewport(phoneViewport.matches);
+ syncPhotoOrder();
+ if(typeof phoneViewport.addEventListener==='function')phoneViewport.addEventListener('change',syncPhotoOrder);
+ else if(typeof phoneViewport.addListener==='function')phoneViewport.addListener(syncPhotoOrder);
+}
 setupPaletteFilters();
 switchTemplate('exterior');

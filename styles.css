@@ -53,3 +53,23 @@
 .template strong{font-size:14px}
 .masthead .brand strong{font-size:23px}
 @media(max-width:760px){.masthead .brand strong{font-size:20px}.template strong{font-size:13px}.filter-grid select{min-height:37px}}
+
+/* P0.2.2: first-screen polish for phones only. All four workflow tabs visible. */
+@media screen and (max-width:760px){
+ main{padding-top:12px}
+ .project-bar{gap:6px;margin-bottom:8px}
+ .project-ident{gap:6px}
+ .project-ident input{padding:7px 9px}
+ .project-files{gap:6px}
+ .project-files button,.project-files .compact.primary{padding:8px 11px}
+ .project-nav{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(0,.95fr) minmax(0,1.05fr);gap:2px;overflow:visible;margin-bottom:12px}
+ .project-nav button{min-width:0;min-height:44px;white-space:normal;font-size:clamp(10px,2.85vw,12px);line-height:1.2;padding:6px 3px;overflow-wrap:anywhere}
+ .project-nav span{font-size:10px;margin-left:2px}
+ .template-bar{margin-bottom:10px}
+ .template{min-height:58px}
+ .visual-heading{padding:10px 12px;gap:6px}
+ .visual-heading p{font-size:11px}
+ .photo-wrap{width:100%;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .surface-panel{border-top:0}
+ .split-control{padding:10px 12px}
+}

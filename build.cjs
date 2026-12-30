@@ -1,6 +1,6 @@
 /* Node built-in modules only. Creates a self-contained offline file. */
 const fs=require('node:fs'),path=require('node:path');
-const root=__dirname,out=process.argv[2]||path.join(root,'BOP Studio P0.2.1.html');
+const root=__dirname,out=process.argv[2]||path.join(root,'BOP Studio P0.2.2.html');
 let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 html=html.replace('<link rel="stylesheet" href="styles.css">','<style>'+fs.readFileSync(path.join(root,'styles.css'),'utf8')+'</style>');
 let templates=fs.readFileSync(path.join(root,'templates.js'),'utf8');

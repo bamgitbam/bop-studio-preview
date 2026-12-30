@@ -10,6 +10,7 @@ class E{
  getAttribute(k){return this.attributes[k]}
  replaceChildren(){this.children=[]}
  append(...items){this.children.push(...items)}
+ insertBefore(item,before){const old=this.children.indexOf(item);if(old>=0)this.children.splice(old,1);const i=this.children.indexOf(before);if(i<0)throw Error('Reference not found');this.children.splice(i,0,item)}
  addEventListener(){}
  focus(){}
  click(){this.onclick?.()}
@@ -37,6 +38,14 @@ const verifyProtected=()=>evalCode(`(()=>{
 const checkProtected=()=>{const r=verifyProtected();assert.equal(r.changed,0);assert.ok(r.count>0);console.log('Protected pixels unchanged:',r.count)};
 (async()=>{
  await wait();assert.equal(elems.get('#loading').hidden,true);logSamples();
+ // P0.2.2: responsive node moves preserve identity and exact desktop ordering.
+ const visual=document.querySelector('.visual'),heading=document.querySelector('.visual-heading'),surfaces=document.querySelector('.surface-panel'),presets=document.querySelector('.presets'),photo=document.querySelector('#photo-wrap'),splitControl=document.querySelector('#split-control'),foot=document.querySelector('.visual-foot');
+ const originalOrder=[heading,surfaces,presets,photo,splitControl,foot];visual.append(...originalOrder);
+ evalCode('orderVisualForViewport(true)');assert.deepEqual(visual.children,[heading,photo,splitControl,surfaces,presets,foot]);
+ evalCode('orderVisualForViewport(true)');assert.equal(visual.children.length,6);
+ evalCode('orderVisualForViewport(false)');assert.deepEqual(visual.children,originalOrder);
+ console.log('PASS: phone photograph and split slider first, desktop node ordering restored without duplicates.');
+
  // Discovery: every family, project, style and tone has at least one result.
  assert.equal(evalCode('colorCatalog.length'),120);
  assert.equal(evalCode('new Set(colorCatalog.map(c=>c.hex)).size'),120);
